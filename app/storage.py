@@ -113,11 +113,14 @@ class Storage:
     def list_workouts(self, user_id: int, workout_type=None, date_from=None, date_to=None) -> list:
         sql, args = "SELECT * FROM workouts WHERE user_id=?", [user_id]
         if workout_type:
-            sql += " AND workout_type=?"; args.append(workout_type)
+            sql += " AND workout_type=?"
+            args.append(workout_type)
         if date_from:
-            sql += " AND performed_at>=?"; args.append(date_from)
+            sql += " AND performed_at>=?"
+            args.append(date_from)
         if date_to:
-            sql += " AND performed_at<=?"; args.append(date_to + "T23:59:59")
+            sql += " AND performed_at<=?"
+            args.append(date_to + "T23:59:59")
         return [dict(r) for r in self.conn.execute(sql + " ORDER BY performed_at DESC", args)]
 
     def get_workout(self, user_id: int, workout_id: int):

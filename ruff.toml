@@ -1,0 +1,6 @@
+line-length = 120
+target-version = "py311"
+
+[lint]
+# pycodestyle, pyflakes, isort, bugbear
+select = ["E", "W", "F", "I", "B"]

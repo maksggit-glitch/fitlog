@@ -19,5 +19,6 @@ def catalog():
 @pytest.fixture(scope="session")
 def client():
     from fastapi.testclient import TestClient
+
     from app.main import app
     return TestClient(app)

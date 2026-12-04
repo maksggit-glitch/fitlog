@@ -60,8 +60,6 @@ def test_tc06_reps_100_ok_101_rejected(catalog):
     assert rule_of([strength(reps=101)], catalog).rule == "R2"
 
 
-@pytest.mark.xfail(strict=True, raises=LoadRuleViolation,
-                   reason="DEF-01 (issue #6): граница R6 реализована как >= вместо >")
 def test_tc07_total_cardio_300_accepted(catalog):
     """TC-07. Граница R6 (включительно): бег 150 + велосипед 150 = 300 мин должно приниматься.
 

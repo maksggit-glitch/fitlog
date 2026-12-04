@@ -51,7 +51,7 @@ def calculate_load(items: list, catalog: dict) -> dict:
             distance += dist
             cardio_points += mins * ex["load_factor"]
 
-    if minutes >= MAX_TOTAL_MINUTES:
+    if minutes > MAX_TOTAL_MINUTES:  # R6 включительно: 300 мин допустимо (DEF-01)
         raise LoadRuleViolation("R6", "exercises", minutes,
                                 "Суммарное время кардио за тренировку не должно превышать 300 мин")
 

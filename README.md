@@ -29,7 +29,7 @@
 git clone https://github.com/maksggit-glitch/fitlog.git
 cd fitlog
 python -m venv .venv
-.venv\Scriptsctivate
+.venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```

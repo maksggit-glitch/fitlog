@@ -114,3 +114,15 @@ def test_tc19_single_cardio_minutes_r4(catalog):
 def test_tc20_first_violation_wins(catalog):
     """TC-20. Несколько нарушений (кейс ИИ № 13): возвращается первое — R1 раньше R3."""
     assert rule_of([strength(sets=21, weight=301)], catalog).rule == "R1"
+
+
+# --- После рефакторинга (v0.3.0): границы задаются конфигурацией -------------------
+
+def test_tc22_limits_from_config(catalog):
+    """TC-22. Граница веса берётся из LoadLimits: при пределе 250 кг вес 260 → R3 с новым текстом."""
+    from app.load_rules import Bound, LoadLimits
+    limits = LoadLimits(weight_kg=Bound("R3", 0, 250, "Вес должен быть", "кг"))
+    with pytest.raises(LoadRuleViolation) as err:
+        calculate_load([strength(weight=260)], catalog, limits)
+    assert (err.value.rule, err.value.message) == ("R3", "Вес должен быть от 0 до 250 кг")
+    assert calculate_load([strength(weight=260)], catalog)["tonnage_kg"] == 7800.0  # по умолчанию 300

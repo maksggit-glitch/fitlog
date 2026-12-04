@@ -21,7 +21,7 @@
 | [docs/09-api.md](docs/09-api.md) | Контракт API |
 | [docs/10-traceability.md](docs/10-traceability.md) | Трассировка: требования → backlog → алгоритм → код → тесты |
 | [docs/11-behavior.md](docs/11-behavior.md) | Sequence ключевого сценария, UML Components, Mermaid |
-| [docs/12-tests.md](docs/12-tests.md) | 17 тест-кейсов, прогоны, дефект DEF-01 |
+| [docs/12-tests.md](docs/12-tests.md) | 20 тест-кейсов, прогоны, дефект DEF-01 |
 | [docs/changes/CR-01.md](docs/changes/CR-01.md) | Изменение правила подсчёта нагрузки |
 
 ## Запуск прототипа

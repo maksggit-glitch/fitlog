@@ -95,3 +95,24 @@ def test_tc11_inactive_exercise(catalog):
     with pytest.raises(UnknownExercise) as err:
         calculate_load([cardio(8, 20, 4)], catalog)
     assert err.value.field == "exercises[0].exercise_id"
+
+
+# --- Добавлено по ответу ИИ после проверки (docs/ai/analysis.md) ------------------
+
+def test_tc18_distance_bounds_r5(catalog):
+    """TC-18. Граница R5 (кейс ИИ № 9): 100 км принимается, 100,1 и −0,1 км → R5."""
+    assert calculate_load([cardio(6, 200, 100)], catalog)["distance_km"] == 100.0
+    assert rule_of([cardio(6, 200, 100.1)], catalog).rule == "R5"
+    assert rule_of([cardio(5, 30, -0.1)], catalog).rule == "R5"
+
+
+def test_tc19_single_cardio_minutes_r4(catalog):
+    """TC-19. Граница R4 (кейс ИИ № 8): 0 и 301 мин одного упражнения → R4, поле minutes."""
+    assert rule_of([cardio(5, 0, 0)], catalog).rule == "R4"
+    v = rule_of([cardio(5, 301, 10)], catalog)
+    assert (v.rule, v.field) == ("R4", "exercises[0].minutes")
+
+
+def test_tc20_first_violation_wins(catalog):
+    """TC-20. Несколько нарушений (кейс ИИ № 13): возвращается первое — R1 раньше R3."""
+    assert rule_of([strength(sets=21, weight=301)], catalog).rule == "R1"

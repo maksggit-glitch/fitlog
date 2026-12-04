@@ -22,7 +22,7 @@
 | ФТ-01 | US-01 | 2–5, 7 | О1, О6, О7 | POST /workouts, GET /workouts/{id} | main.create_workout, storage.save_workout | WORKOUT, WORKOUT_EXERCISE | TC-12 |
 | ФТ-01 | US-02 | A1 | О1 | POST /workouts, POST /load/calculate | schemas.WorkoutIn | — | TC-15, TC-16 |
 | ФТ-02 ред. 2 | US-03 | 6 | О3–О5 | POST /load/calculate | load_calc.calculate_load | EXERCISE.load_factor | TC-01, TC-02, TC-03 |
-| ФТ-02 ред. 2, R1–R7 | US-08 | 6, A4 | О2а, О4, О5 | POST /load/calculate, POST /workouts | load_calc.calculate_load, LoadRuleViolation | LOAD_RULE_VIOLATION | TC-04 – TC-10, TC-13 |
+| ФТ-02 ред. 2, R1–R7 | US-08 | 6, A4 | О2а, О4, О5 | POST /load/calculate, POST /workouts | load_calc.calculate_load, LoadRuleViolation | LOAD_RULE_VIOLATION | TC-04 – TC-10, TC-13, TC-18 – TC-20 |
 | ФТ-08 | US-07 (задел) | 3, A2 | О2 | POST /load/calculate | load_calc.UnknownExercise | EXERCISE.active | TC-11 |
 | ФТ-04 | US-04 (задел) | — | — | GET /workouts | storage.list_workouts | WORKOUT | TC-17 |
 | НФТ-02 | T-02 (заглушка) | предусловие | — | заголовок X-Athlete-Id | main.current_user | USER | TC-14 |

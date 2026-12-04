@@ -16,3 +16,29 @@
 | [docs/04-iteration-plan.md](docs/04-iteration-plan.md) | Подход Scrumban, план итерации 1, DoD |
 | [docs/05-algorithm.md](docs/05-algorithm.md) | Декомпозиция ключевой функции, псевдокод |
 | [docs/06-prototype.md](docs/06-prototype.md) | Макеты трёх экранов и связь со сценариями |
+| [docs/07-architecture.md](docs/07-architecture.md) | Компоненты, запреты, диаграмма C4 Container |
+| [docs/08-data-model.md](docs/08-data-model.md) | ER-модель и данные сценария |
+| [docs/09-api.md](docs/09-api.md) | Контракт API |
+| [docs/changes/CR-01.md](docs/changes/CR-01.md) | Изменение правила подсчёта нагрузки |
+
+## Запуск прототипа
+
+Нужен Python 3.11 или новее.
+
+```powershell
+git clone https://github.com/maksggit-glitch/fitlog.git
+cd fitlog
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+После запуска открыть `http://127.0.0.1:8000/docs` (Swagger UI). База `fitlog.db` создаётся автоматически со справочником упражнений и пользователем id = 1.
+
+## Правило подсчёта суммарной нагрузки (кратко)
+
+- Тоннаж = подходы × повторения × вес.
+- Индекс = тоннаж / 100 + Σ (минуты кардио × коэффициент): бег 1,0; велосипед 0,8; плавание 1,2.
+- Границы R1–R7 и ошибка `LOAD_RULE_VIOLATION` описаны в [docs/01-requirements.md](docs/01-requirements.md).
+- Эталон: жим 3×10×50 кг + бег 30 мин 5 км → тоннаж 1500 кг, индекс 45,0.

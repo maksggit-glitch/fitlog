@@ -1,0 +1,97 @@
+# CI FitLog: проверки на каждый push и pull request в main, выпуск по тегу v*.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: 1. Линтер (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app tests
+
+  test:
+    name: 2. Тесты и покрытие (pytest)
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Модульные и интеграционные тесты, покрытие не ниже 85 %
+        run: python -m pytest -q --cov=app --cov-report=term-missing --cov-fail-under=85
+
+  security:
+    name: 3. Безопасность (pip-audit, bandit)
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Уязвимости зависимостей
+        run: pip-audit -r requirements.txt
+      - name: Статический анализ кода
+        run: bandit -q -r app
+
+  smoke:
+    name: 4. Смоук-тест сервиса (эталон 45.0)
+    needs: [test, security]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Запуск uvicorn и эталонный запрос
+        env:
+          FITLOG_DB: smoke.db
+        run: |
+          uvicorn app.main:app --port 8000 &
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8000/openapi.json > /dev/null && break; sleep 1; done
+          RESULT=$(curl -sf -X POST http://127.0.0.1:8000/load/calculate \
+            -H 'Content-Type: application/json' \
+            -d '{"exercises":[{"exercise_id":1,"sets":3,"reps":10,"weight_kg":50},{"exercise_id":5,"minutes":30,"distance_km":5}]}')
+          echo "$RESULT"
+          echo "$RESULT" | python -c "import json,sys; assert json.load(sys.stdin)['load_index'] == 45.0"
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/load/calculate \
+            -H 'Content-Type: application/json' -d '{"exercises":[{"exercise_id":1,"sets":3,"reps":10,"weight_kg":301}]}')
+          test "$CODE" = "422"
+
+  release:
+    name: 5. Выпуск (только тег v*)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Архив поставки
+        run: git archive --format=zip --prefix=fitlog/ -o fitlog-${GITHUB_REF_NAME}.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fitlog-${{ github.ref_name }}
+          path: fitlog-${{ github.ref_name }}.zip

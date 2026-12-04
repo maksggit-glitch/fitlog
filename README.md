@@ -23,6 +23,7 @@
 | [docs/11-behavior.md](docs/11-behavior.md) | Sequence ключевого сценария, UML Components, Mermaid |
 | [docs/12-tests.md](docs/12-tests.md) | 20 тест-кейсов, прогоны, дефект DEF-01 |
 | [docs/13-refactoring.md](docs/13-refactoring.md) | Рефакторинг подсчёта нагрузки: до и после |
+| [docs/15-ci-cd.md](docs/15-ci-cd.md) | План CI/CD и конвейер GitHub Actions |
 | [CHANGELOG.md](CHANGELOG.md) | Журнал изменений по версиям |
 | [docs/changes/CR-01.md](docs/changes/CR-01.md) | Изменение правила подсчёта нагрузки |
 

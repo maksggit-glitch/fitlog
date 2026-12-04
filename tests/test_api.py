@@ -53,3 +53,13 @@ def test_tc17_journal_filter_by_type(client):
     assert client.post("/workouts", json=cardio, headers=ATHLETE).status_code == 201
     rows = client.get("/workouts", params={"workout_type": "Кардио"}, headers=ATHLETE).json()
     assert rows and all(w["workout_type"] == "Кардио" for w in rows)
+
+
+def test_tc21_cardio_300_registered_regression(client):
+    """TC-21. Регрессия DEF-01: тренировка с кардио ровно 300 мин регистрируется через API (201)."""
+    long = {"performed_at": "2026-12-03T06:00:00", "workout_type": "Кардио",
+            "exercises": [{"exercise_id": 5, "minutes": 150, "distance_km": 25},
+                          {"exercise_id": 6, "minutes": 150, "distance_km": 60}]}
+    r = client.post("/workouts", json=long, headers=ATHLETE)
+    assert r.status_code == 201
+    assert (r.json()["minutes"], r.json()["load_index"]) == (300.0, 270.0)

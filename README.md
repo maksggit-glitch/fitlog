@@ -15,3 +15,4 @@
 | [docs/03-backlog.md](docs/03-backlog.md) | Product backlog, приоритеты, первая итерация |
 | [docs/04-iteration-plan.md](docs/04-iteration-plan.md) | Подход Scrumban, план итерации 1, DoD |
 | [docs/05-algorithm.md](docs/05-algorithm.md) | Декомпозиция ключевой функции, псевдокод |
+| [docs/06-prototype.md](docs/06-prototype.md) | Макеты трёх экранов и связь со сценариями |

@@ -1,0 +1,97 @@
+"""Модульные тесты правила подсчёта суммарной нагрузки (ФТ-02 ред. 2, US-03, US-08).
+
+Справочник: 1 жим лёжа, 4 подтягивания (силовые); 5 бег k=1.0, 6 велосипед k=0.8,
+7 плавание k=1.2 (кардио); 8 гребля неактивна.
+"""
+import pytest
+
+from app.load_calc import LoadRuleViolation, UnknownExercise, calculate_load
+
+
+def strength(ex_id=1, sets=3, reps=10, weight=50):
+    return {"exercise_id": ex_id, "sets": sets, "reps": reps, "weight_kg": weight}
+
+
+def cardio(ex_id=5, minutes=30, distance=5):
+    return {"exercise_id": ex_id, "minutes": minutes, "distance_km": distance}
+
+
+def rule_of(items, catalog):
+    with pytest.raises(LoadRuleViolation) as err:
+        calculate_load(items, catalog)
+    return err.value
+
+
+# --- Функциональные (позитивные) -------------------------------------------------
+
+def test_tc01_reference_mixed_workout(catalog):
+    """TC-01. Эталон ФТ-02: жим 3×10×50 + бег 30 мин 5 км → 1500 кг, 30 мин, 5 км, индекс 45.0."""
+    assert calculate_load([strength(), cardio()], catalog) == {
+        "tonnage_kg": 1500.0, "minutes": 30.0, "distance_km": 5.0, "load_index": 45.0}
+
+
+def test_tc02_strength_only(catalog):
+    """TC-02. Только силовая: тоннаж 1500 кг, индекс 1500/100 = 15.0, время и дистанция 0."""
+    r = calculate_load([strength()], catalog)
+    assert (r["tonnage_kg"], r["minutes"], r["distance_km"], r["load_index"]) == (1500.0, 0, 0, 15.0)
+
+
+def test_tc03_cardio_factor(catalog):
+    """TC-03. Коэффициент кардио: плавание 20 мин × 1.2 = 24.0."""
+    assert calculate_load([cardio(7, 20, 1)], catalog)["load_index"] == 24.0
+
+
+# --- Граничные значения правила (R2, R3, R6, R7) -----------------------------------
+
+def test_tc04_weight_300_accepted(catalog):
+    """TC-04. Граница R3: вес ровно 300 кг принимается (1×1×300 → индекс 3.0)."""
+    assert calculate_load([strength(sets=1, reps=1, weight=300)], catalog)["load_index"] == 3.0
+
+
+def test_tc05_weight_301_rejected(catalog):
+    """TC-05. Граница R3: вес 301 кг → LOAD_RULE_VIOLATION R3, поле exercises[0].weight_kg."""
+    v = rule_of([strength(weight=301)], catalog)
+    assert (v.rule, v.field) == ("R3", "exercises[0].weight_kg")
+
+
+def test_tc06_reps_100_ok_101_rejected(catalog):
+    """TC-06. Граница R2: 100 повторений принимаются, 101 отклоняется."""
+    assert calculate_load([strength(sets=1, reps=100, weight=10)], catalog)["tonnage_kg"] == 1000.0
+    assert rule_of([strength(reps=101)], catalog).rule == "R2"
+
+
+@pytest.mark.xfail(strict=True, raises=LoadRuleViolation,
+                   reason="DEF-01 (issue #6): граница R6 реализована как >= вместо >")
+def test_tc07_total_cardio_300_accepted(catalog):
+    """TC-07. Граница R6 (включительно): бег 150 + велосипед 150 = 300 мин должно приниматься.
+
+    По ФТ-02 ред. 2 «не более 300 мин»: 300 — допустимое значение. Индекс 150×1.0 + 150×0.8 = 270.0.
+    """
+    r = calculate_load([cardio(5, 150, 20), cardio(6, 150, 40)], catalog)
+    assert (r["minutes"], r["load_index"]) == (300.0, 270.0)
+
+
+def test_tc08_total_cardio_301_rejected(catalog):
+    """TC-08. Граница R6: 150 + 151 = 301 мин → R6, поле exercises."""
+    v = rule_of([cardio(5, 150, 20), cardio(6, 151, 40)], catalog)
+    assert (v.rule, v.field, v.value) == ("R6", "exercises", 301)
+
+
+def test_tc09_zero_load_rejected(catalog):
+    """TC-09. Граница R7: подтягивания без отягощения (вес 0) дают индекс 0 → отказ R7."""
+    assert rule_of([strength(ex_id=4, weight=0)], catalog).rule == "R7"
+
+
+# --- Негативные --------------------------------------------------------------------
+
+def test_tc10_sets_zero_rejected(catalog):
+    """TC-10. R1: 0 подходов → отказ с указанием второго упражнения в списке."""
+    v = rule_of([cardio(), strength(sets=0)], catalog)
+    assert (v.rule, v.field) == ("R1", "exercises[1].sets")
+
+
+def test_tc11_inactive_exercise(catalog):
+    """TC-11. Неактивное упражнение справочника (гребля) → UnknownExercise, путь A2 сценария 1."""
+    with pytest.raises(UnknownExercise) as err:
+        calculate_load([cardio(8, 20, 4)], catalog)
+    assert err.value.field == "exercises[0].exercise_id"
